@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import secrets
 from typing import Annotated
@@ -13,6 +14,7 @@ from tools import FUNCTION_NAME_TO_FUNCTION_MAP, TOOLS
 load_dotenv()
 
 app = FastAPI(title="AI Assistant API")
+logger = logging.getLogger(__name__)
 
 MAX_STEPS = 5
 SYSTEM_MESSAGE = "Act as a funny and witty AI assistant and answer in 20 words or less."
@@ -93,6 +95,12 @@ def chat(request: ChatRequest) -> ChatResponse:
                     }
                 )
     except APIError as exc:
+        logger.error(
+            "AI provider request failed: %s (status_code=%s, request_id=%s)",
+            type(exc).__name__,
+            getattr(exc, "status_code", None),
+            getattr(exc, "request_id", None),
+        )
         raise HTTPException(
             status_code=502,
             detail="The AI provider request failed.",
